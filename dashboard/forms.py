@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 
 from .models import Campaign, Donation, Organization
 
@@ -71,6 +72,16 @@ class CampaignForm(StyledModelForm):
         self.fields["is_active"].help_text = (
             "Active campaigns are visible to donors."
         )
+
+    def clean_deadline(self):
+        deadline = self.cleaned_data.get("deadline")
+        if (
+            deadline
+            and deadline < timezone.localdate()
+            and (not self.instance.pk or deadline != self.instance.deadline)
+        ):
+            raise forms.ValidationError("The deadline cannot be in the past.")
+        return deadline
 
 
 class DonationForm(StyledModelForm):
