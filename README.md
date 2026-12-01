@@ -57,15 +57,21 @@ fundraising campaigns created by organizations and their NGO/LGU partners.
    notepad .env
    ```
 
-   Add your database connection URI on one line:
+   Set a private Django secret, explicitly disable debugging outside local
+   development, and add your database connection URI:
 
    ```env
+   DJANGO_SECRET_KEY=replace-with-a-long-random-secret
+   DJANGO_DEBUG=False
+   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+   DJANGO_CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
    DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require
    ```
 
-   Replace the example values with the connection details from your PostgreSQL
-   provider. Keep `.env` private; it is ignored by Git and must never be
-   committed or shared.
+   Replace the example values with a securely generated secret and the
+   connection details and deployed hostnames from your provider. For local
+   development only, set `DJANGO_DEBUG=True`. Keep `.env` private; it is
+   ignored by Git and must never be committed or shared.
 
 5. Apply database migrations and start the development server:
 
@@ -88,6 +94,11 @@ python manage.py test
 The test runner creates a temporary test database. Configure `DATABASE_URL`
 with a PostgreSQL connection that permits creating and dropping test databases,
 or use a local test-only database URL.
+
+The test suite covers registration, profile security, role-based access,
+organization and campaign management, donation validation and ownership, and
+custom error pages. Donation entries are tracking records only; the app does
+not process payments or currently calculate planted-tree totals.
 
 ## Main project files
 
