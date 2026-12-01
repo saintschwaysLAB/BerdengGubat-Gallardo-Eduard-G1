@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
+from django.views.decorators.http import require_POST
 from django.shortcuts import redirect
 from django.views.generic import CreateView, DetailView, UpdateView
 from .forms import (
@@ -13,8 +14,10 @@ from .forms import (
 from .models import CustomUser
 
 
+@require_POST
 def logout_view(request):
     logout(request)
+    messages.success(request, "You have been logged out.")
     return redirect("login")
 
 
@@ -63,3 +66,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return self.request.user
+
+    def form_valid(self, form):
+        messages.success(self.request, "Your profile was updated successfully.")
+        return super().form_valid(form)

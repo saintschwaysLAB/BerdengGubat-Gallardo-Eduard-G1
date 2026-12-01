@@ -1,9 +1,13 @@
-from django.test import TestCase
+from datetime import timedelta
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import CustomUser
 
 from .models import Campaign, Donation, Organization
+from .views import custom_500
 
 
 class DashboardBrandNavigationTests(TestCase):
@@ -28,6 +32,14 @@ class DashboardBrandNavigationTests(TestCase):
                 self.assertContains(
                     response,
                     f'<a href="{reverse(dashboard_name)}" class="brand">Berdeng Gubat</a>',
+                )
+                self.assertContains(
+                    response,
+                    f'href="{reverse("organizations")}"',
+                )
+                self.assertNotContains(
+                    response,
+                    f'href="{reverse("campaigns")}"',
                 )
                 self.assertTrue(response.wsgi_request.user.is_authenticated)
 
@@ -98,7 +110,7 @@ class DonationFeatureTests(TestCase):
         self.assertEqual(len(response.context["organizations"]), 3)
         self.assertNotContains(response, "Inactive Organization")
 
-    def test_donor_dashboard_features_three_active_campaigns(self):
+    def test_donor_dashboard_shows_all_active_campaigns(self):
         campaigns = [
             self.create_campaign(title=f"Reforestation {index}")
             for index in range(4)
@@ -111,22 +123,65 @@ class DonationFeatureTests(TestCase):
         response = self.client.get(reverse("dashboard"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.context["campaigns"]), 3)
+        self.assertEqual(len(response.context["campaigns"]), 4)
         self.assertNotContains(response, "Inactive planting campaign")
-        self.assertIn(campaigns[0], response.context["campaigns"])
+        self.assertEqual(set(response.context["campaigns"]), set(campaigns))
+        for campaign in campaigns:
+            self.assertContains(response, campaign.title)
 
-    def test_admin_can_publish_campaign_for_organization_and_donor_sees_it(self):
+    def test_donors_and_admins_can_browse_organizations_and_fundraisers(self):
+        campaign = self.create_campaign()
+        admin = CustomUser.objects.create_user(
+            username="browseadmin",
+            password="StrongPassword123!",
+            role=CustomUser.Role.ADMIN,
+        )
+
+        for user in (self.donor, admin):
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+
+                organizations_response = self.client.get(reverse("organizations"))
+                campaigns_response = self.client.get(reverse("campaigns"))
+
+                self.assertContains(organizations_response, self.organization.name)
+                self.assertContains(campaigns_response, campaign.title)
+
+    def test_admin_can_create_organization_and_fundraiser(self):
         admin = CustomUser.objects.create_user(
             username="admin",
             password="StrongPassword123!",
             role=CustomUser.Role.ADMIN,
         )
-        organization = self.create_organization(admin, "Admin-managed Forest")
         self.client.force_login(admin)
 
-        detail_response = self.client.get(
-            reverse("organization_detail", kwargs={"pk": organization.pk})
+        dashboard_response = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(
+            dashboard_response,
+            f'href="{reverse("organization_create")}"',
         )
+        self.assertContains(
+            dashboard_response,
+            f'href="{reverse("organizations")}"',
+        )
+
+        response = self.client.post(
+            reverse("organization_create"),
+            {
+                "name": "Admin-managed Forest",
+                "description": "Restore native tree cover.",
+                "partner_type": Organization.PartnerType.NGO,
+                "partner_name": "Green Partners",
+                "location": "Quezon City",
+            },
+        )
+        organization = Organization.objects.get(name="Admin-managed Forest")
+        detail_url = reverse("organization_detail", kwargs={"pk": organization.pk})
+        self.assertRedirects(response, detail_url)
+        self.assertEqual(organization.created_by, admin)
+
+        detail_response = self.client.get(detail_url)
+        self.assertEqual(detail_response.status_code, 200)
         self.assertContains(detail_response, "Create fundraiser")
 
         response = self.client.post(
@@ -142,9 +197,13 @@ class DonationFeatureTests(TestCase):
                 "is_active": "on",
             },
         )
-        detail_url = reverse("organization_detail", kwargs={"pk": organization.pk})
         self.assertRedirects(response, detail_url)
         self.assertContains(self.client.get(detail_url), "Community Reforestation Drive")
+
+        campaign = Campaign.objects.get(title="Community Reforestation Drive")
+        self.assertEqual(campaign.organization, organization)
+        admin_dashboard = self.client.get(reverse("admin_dashboard"))
+        self.assertContains(admin_dashboard, campaign.title)
 
         self.client.force_login(self.donor)
         response = self.client.get(reverse("dashboard"))
@@ -152,6 +211,34 @@ class DonationFeatureTests(TestCase):
             list(response.context["campaigns"].values_list("title", flat=True)),
             ["Community Reforestation Drive"],
         )
+
+    def test_admin_dashboard_shows_only_own_active_fundraisers(self):
+        admin = CustomUser.objects.create_user(
+            username="campaignadmin",
+            password="StrongPassword123!",
+            role=CustomUser.Role.ADMIN,
+        )
+        admin_organization = self.create_organization(admin, "Admin forest")
+        active_campaign = self.create_campaign(
+            admin_organization, "Admin active fundraiser"
+        )
+        inactive_campaign = self.create_campaign(
+            admin_organization, "Admin inactive fundraiser"
+        )
+        inactive_campaign.is_active = False
+        inactive_campaign.save()
+        other_campaign = self.create_campaign(
+            self.organization, "Other organization's fundraiser"
+        )
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse("admin_dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context["campaigns"]), [active_campaign])
+        self.assertContains(response, active_campaign.title)
+        self.assertNotContains(response, inactive_campaign.title)
+        self.assertNotContains(response, other_campaign.title)
 
     def test_leader_can_create_update_and_delete_campaigns_for_owned_organization(self):
         self.client.force_login(self.leader)
@@ -244,6 +331,52 @@ class DonationFeatureTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def test_expired_campaigns_are_hidden_and_not_donatable(self):
+        campaign = self.create_campaign(title="Expired fundraiser")
+        campaign.deadline = timezone.localdate() - timedelta(days=1)
+        campaign.save()
+        self.client.force_login(self.donor)
+
+        dashboard_response = self.client.get(reverse("dashboard"))
+        list_response = self.client.get(reverse("campaigns"))
+        detail_response = self.client.get(
+            reverse("organization_detail", kwargs={"pk": self.organization.pk})
+        )
+        donation_response = self.client.get(
+            reverse(
+                "campaign_donation_create",
+                kwargs={"campaign_id": campaign.pk},
+            )
+        )
+
+        self.assertNotContains(dashboard_response, campaign.title)
+        self.assertNotContains(list_response, campaign.title)
+        self.assertNotContains(detail_response, campaign.title)
+        self.assertEqual(donation_response.status_code, 404)
+
+    def test_campaign_form_rejects_a_past_deadline(self):
+        self.client.force_login(self.leader)
+
+        response = self.client.post(
+            reverse(
+                "campaign_create",
+                kwargs={"organization_id": self.organization.pk},
+            ),
+            {
+                "title": "Past deadline fundraiser",
+                "description": "This date must be rejected.",
+                "goal_amount": "500.00",
+                "deadline": (timezone.localdate() - timedelta(days=1)).isoformat(),
+                "is_active": "on",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "The deadline cannot be in the past.")
+        self.assertFalse(
+            Campaign.objects.filter(title="Past deadline fundraiser").exists()
+        )
 
     def test_donor_can_create_update_and_delete_their_donation(self):
         self.client.force_login(self.donor)
@@ -398,3 +531,56 @@ class DonationFeatureTests(TestCase):
             response,
             f"{reverse('login')}?next={reverse('donations')}",
         )
+
+    def test_get_delete_url_only_shows_confirmation(self):
+        donation = self.create_donation()
+        self.client.force_login(self.donor)
+
+        response = self.client.get(
+            reverse("donation_delete", kwargs={"pk": donation.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(Donation.objects.filter(pk=donation.pk).exists())
+        self.assertContains(response, "Delete donation record?")
+
+    def test_other_donor_cannot_update_or_delete_a_donation(self):
+        donation = self.create_donation()
+        self.client.force_login(self.other_donor)
+
+        edit_response = self.client.post(
+            reverse("donation_edit", kwargs={"pk": donation.pk}),
+            {"amount": "900.00", "message": "tampered"},
+        )
+        delete_response = self.client.post(
+            reverse("donation_delete", kwargs={"pk": donation.pk})
+        )
+
+        self.assertEqual(edit_response.status_code, 404)
+        self.assertEqual(delete_response.status_code, 404)
+        donation.refresh_from_db()
+        self.assertEqual(str(donation.amount), "100.00")
+        self.assertEqual(donation.message, "")
+
+
+class CustomErrorPageTests(TestCase):
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
+    def test_unknown_url_uses_custom_not_found_page(self):
+        response = self.client.get("/not-a-real-page/")
+
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Page not found", status_code=404)
+        self.assertNotContains(response, "Traceback", status_code=404)
+
+    def test_server_error_handler_returns_generic_page(self):
+        request = self.client.get("/").wsgi_request
+
+        response = custom_500(request)
+
+        self.assertEqual(response.status_code, 500)
+        self.assertContains(
+            response,
+            "We could not complete your request.",
+            status_code=500,
+        )
+        self.assertNotContains(response, "Traceback", status_code=500)
