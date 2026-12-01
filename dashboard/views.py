@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Prefetch, Sum
-from django.http import HttpResponseRedirect
-from django.shortcuts import get_object_or_404, redirect
+from django.db.models import Prefetch, Q, Sum
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -24,6 +25,14 @@ from .forms import (
 from .models import Campaign, Donation, Organization
 
 
+def custom_404(request: HttpRequest, exception: Exception) -> HttpResponse:
+    return render(request, "404.html", status=404)
+
+
+def custom_500(request: HttpRequest) -> HttpResponse:
+    return render(request, "500.html", status=500)
+
+
 def is_admin(user):
     return user.is_superuser or user.role == CustomUser.Role.ADMIN
 
@@ -34,6 +43,12 @@ def dashboard_url_for(user):
     if user.role == CustomUser.Role.ORG_LEADER:
         return "organization_dashboard"
     return "dashboard"
+
+
+def with_current_deadline(queryset):
+    return queryset.filter(
+        Q(deadline__isnull=True) | Q(deadline__gte=timezone.localdate())
+    )
 
 
 class RoleRequiredMixin(LoginRequiredMixin):
@@ -69,12 +84,14 @@ class CustomerDashboardView(LoginRequiredMixin, TemplateView):
         ).count()
         context["is_admin"] = False
         context["campaigns"] = (
-            Campaign.objects.filter(
-                is_active=True,
-                organization__is_active=True,
+            with_current_deadline(
+                Campaign.objects.filter(
+                    is_active=True,
+                    organization__is_active=True,
+                )
             )
             .select_related("organization")
-            .annotate(raised_amount=Sum("donations__amount"))[:3]
+            .annotate(raised_amount=Sum("donations__amount"))
         )
         context["organizations"] = Organization.objects.filter(is_active=True)[:3]
         donations = Donation.objects.filter(
@@ -134,6 +151,15 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
         context["organization_count"] = Organization.objects.count()
         context["campaign_count"] = Campaign.objects.count()
         context["donation_count"] = Donation.objects.count()
+        context["campaigns"] = with_current_deadline(
+            Campaign.objects.filter(
+                organization__created_by=self.request.user,
+                organization__is_active=True,
+                is_active=True,
+            )
+        ).select_related("organization").annotate(
+            raised_amount=Sum("donations__amount")
+        )
         return context
 
 
@@ -177,7 +203,7 @@ class OrganizationDetailView(LoginRequiredMixin, DetailView):
             raised_amount=Sum("donations__amount")
         )
         if not context["can_manage"]:
-            campaigns = campaigns.filter(is_active=True)
+            campaigns = with_current_deadline(campaigns.filter(is_active=True))
         context["campaigns"] = campaigns
         return context
 
@@ -256,9 +282,11 @@ class CampaignListView(LoginRequiredMixin, ListView):
             return queryset
         if self.request.user.role == CustomUser.Role.ORG_LEADER:
             return queryset.filter(organization__created_by=self.request.user)
-        return queryset.filter(
-            is_active=True,
-            organization__is_active=True,
+        return with_current_deadline(
+            queryset.filter(
+                is_active=True,
+                organization__is_active=True,
+            )
         )
 
 
@@ -410,7 +438,9 @@ class DonationCreateView(RoleRequiredMixin, CreateView):
     def get_target(self):
         if "campaign_id" in self.kwargs:
             campaign = get_object_or_404(
-                Campaign.objects.select_related("organization"),
+                with_current_deadline(
+                    Campaign.objects.select_related("organization")
+                ),
                 pk=self.kwargs["campaign_id"],
                 is_active=True,
                 organization__is_active=True,

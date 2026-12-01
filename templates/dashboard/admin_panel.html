@@ -3,31 +3,78 @@
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
-        <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="panel-header compact-welcome d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h1>Admin dashboard</h1>
-                <p>Operations overview</p>
+                <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
+                <p>Admin dashboard</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a class="btn-pill primary" href="{% url 'profile' %}">View profile</a>
-                <a class="btn-pill" href="{% url 'profile_edit' %}">Edit profile</a>
+                <a class="btn-pill primary" href="{% url 'organization_create' %}">Add organization</a>
+                <a class="btn-pill" href="{% url 'organizations' %}">Manage organizations</a>
             </div>
         </div>
         <div class="panel-body">
-            <div class="stats-grid">
+            <div class="stats-grid admin-stats-grid">
                 <div class="stat-card">
                     <div class="stat-label">Total customers</div>
                     <div class="stat-value">{{ customer_count }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Total admins</div>
-                    <div class="stat-value">{{ admin_count }}</div>
+                    <div class="stat-label">Organizations</div>
+                    <div class="stat-value">{{ organization_count }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Status</div>
-                    <div class="stat-value">Online</div>
+                    <div class="stat-label">Fundraisers</div>
+                    <div class="stat-value">{{ campaign_count }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Donation records</div>
+                    <div class="stat-value">{{ donation_count }}</div>
                 </div>
             </div>
+            <div class="d-flex gap-2 flex-wrap mt-4">
+                <a class="btn btn-outline-secondary" href="{% url 'donations' %}">Review donations</a>
+            </div>
+            <section class="mt-5" aria-labelledby="your-fundraisers-heading">
+                <div class="mb-3">
+                    <h2 class="h3 mb-1" id="your-fundraisers-heading">Your active fundraisers</h2>
+                    <p class="text-muted mb-0">Active campaigns under organizations you manage.</p>
+                </div>
+                <div class="row g-3">
+                    {% for campaign in campaigns %}
+                        <div class="col-lg-6">
+                            <article class="card campaign-card h-100">
+                                <div class="card-body">
+                                    <h3 class="h5">{{ campaign.title }}</h3>
+                                    <p class="text-muted mb-2">
+                                        <a href="{% url 'organization_detail' campaign.organization.pk %}">{{ campaign.organization.name }}</a>
+                                        · {{ campaign.organization.location }}
+                                    </p>
+                                    <p>{{ campaign.description|linebreaksbr }}</p>
+                                    <div class="d-flex justify-content-between small mb-2">
+                                        <span>PHP {{ campaign.raised_amount|default_if_none:"0.00"|floatformat:2 }} raised</span>
+                                        <span>Goal PHP {{ campaign.goal_amount|floatformat:2 }}</span>
+                                    </div>
+                                    <div class="progress campaign-progress mb-3" role="progressbar" aria-label="Fundraising progress" aria-valuenow="{{ campaign.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="progress-bar" style="width: {{ campaign.progress_percent }}%"></div>
+                                    </div>
+                                    {% if campaign.deadline %}
+                                        <p class="small text-muted">Campaign deadline: {{ campaign.deadline|date:"M j, Y" }}</p>
+                                    {% endif %}
+                                    <div class="d-flex gap-2">
+                                        <a class="btn btn-outline-success" href="{% url 'organization_detail' campaign.organization.pk %}">View organization</a>
+                                        <a class="btn btn-outline-primary" href="{% url 'campaign_edit' campaign.pk %}">Edit fundraiser</a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    {% empty %}
+                        <div class="col-12">
+                            <div class="alert alert-brand-info mb-0">You have no active fundraisers yet. Add an organization and create a fundraiser to see it here.</div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
         </div>
     </div>
 </div>
