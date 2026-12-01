@@ -422,6 +422,38 @@ class DonationFeatureTests(TestCase):
         edit_url = reverse("donation_edit", kwargs={"pk": donation.pk})
         self.assertEqual(self.client.get(edit_url).status_code, 404)
 
+    def test_donation_form_rejects_amounts_outside_supported_range(self):
+        self.client.force_login(self.donor)
+        create_url = reverse(
+            "donation_create", kwargs={"organization_id": self.organization.pk}
+        )
+
+        for amount in ("-1.00", "0.99", "not-a-number", "1.001", "1000000000.00"):
+            with self.subTest(amount=amount):
+                response = self.client.post(
+                    create_url,
+                    {"amount": amount, "message": "For local planting"},
+                )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertFalse(response.context["form"].is_valid())
+                self.assertFalse(Donation.objects.exists())
+
+    def test_donation_form_rejects_messages_over_500_characters(self):
+        self.client.force_login(self.donor)
+        create_url = reverse(
+            "donation_create", kwargs={"organization_id": self.organization.pk}
+        )
+
+        response = self.client.post(
+            create_url,
+            {"amount": "10.00", "message": "x" * 501},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["form"].is_valid())
+        self.assertFalse(Donation.objects.exists())
+
     def test_donors_can_only_see_their_own_donations(self):
         own_donation = self.create_donation()
         other_donation = self.create_donation(
