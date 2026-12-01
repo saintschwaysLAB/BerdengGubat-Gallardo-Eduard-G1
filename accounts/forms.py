@@ -33,6 +33,7 @@ class CustomUserCreationForm(UserCreationForm):
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
+        email = email.strip() if email else email
         if CustomUser.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("This email is already registered.")
         return email
@@ -61,6 +62,7 @@ class UserProfileForm(ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
+        email = email.strip() if email else email
         if email and CustomUser.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This email is already registered.")
         return email
