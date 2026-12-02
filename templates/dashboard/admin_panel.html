@@ -32,6 +32,11 @@
                     <div class="stat-value">{{ donation_count }}</div>
                 </div>
             </div>
+            <div class="stat-card mt-4">
+                <div class="stat-label">Trees Planted!</div>
+                <div class="stat-value">{{ trees_planted_total }}</div>
+                <div class="small text-muted mt-2">Estimated from organization donation records (PHP 100 per tree).</div>
+            </div>
             <div class="d-flex gap-2 flex-wrap mt-4">
                 <a class="btn btn-outline-secondary" href="{% url 'donations' %}">Review donations</a>
             </div>

@@ -11,6 +11,10 @@ fundraising campaigns created by organizations and their NGO/LGU partners.
   or deactivate campaigns.
 - Donors can browse active campaigns, see their recorded fundraising progress,
   and save, review, edit, or delete their own donation records.
+- Donors see a whole-number tree estimate based on their saved donation records
+  (PHP 100 per tree). Organization and admin dashboards show corresponding
+  estimates based on donation records for each organization. These estimates
+  are not verified planting counts.
 - Organization leaders can review donation records for their own organizations.
 - Donation records are stored for project tracking; this application does not
   process payments.
