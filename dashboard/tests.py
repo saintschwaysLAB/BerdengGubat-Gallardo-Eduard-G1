@@ -31,7 +31,7 @@ class DashboardBrandNavigationTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertContains(
                     response,
-                    f'<a href="{reverse(dashboard_name)}" class="brand">Berdeng Gubat</a>',
+                    f'<a href="{reverse(dashboard_name)}" class="brand">Berdeng Gubat.</a>',
                 )
                 self.assertContains(
                     response,
@@ -128,6 +128,105 @@ class DonationFeatureTests(TestCase):
         self.assertEqual(set(response.context["campaigns"]), set(campaigns))
         for campaign in campaigns:
             self.assertContains(response, campaign.title)
+
+    def test_donor_tree_tracker_shows_a_whole_number_on_dashboard_and_profile(self):
+        donation = self.create_donation(amount="350.00")
+        self.client.force_login(self.donor)
+
+        dashboard_response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(dashboard_response.context["trees_planted_estimate"], 3)
+        self.assertContains(dashboard_response, "Trees Planted!")
+        self.assertRegex(
+            dashboard_response.content.decode(),
+            r'<div class="stat-value">\s*3\s*</div>',
+        )
+        self.assertContains(
+            dashboard_response,
+            "Estimated from saved donation records (PHP 100 per tree).",
+        )
+
+        self.client.post(
+            reverse("donation_edit", kwargs={"pk": donation.pk}),
+            {"amount": "100.00", "message": "Updated contribution"},
+        )
+        dashboard_response = self.client.get(reverse("dashboard"))
+        self.assertEqual(dashboard_response.context["trees_planted_estimate"], 1)
+
+        self.client.post(
+            reverse("donation_edit", kwargs={"pk": donation.pk}),
+            {"amount": "99.99", "message": "Below one tree"},
+        )
+        dashboard_response = self.client.get(reverse("dashboard"))
+        self.assertEqual(dashboard_response.context["trees_planted_estimate"], 0)
+
+        profile_response = self.client.get(reverse("profile"))
+        self.assertEqual(profile_response.status_code, 200)
+        self.assertRegex(
+            profile_response.content.decode(),
+            r'<div class="stat-value">\s*0\s*</div>',
+        )
+        self.assertContains(profile_response, "not a verified planting count")
+
+        self.client.post(
+            reverse("donation_delete", kwargs={"pk": donation.pk})
+        )
+        dashboard_response = self.client.get(reverse("dashboard"))
+        self.assertEqual(dashboard_response.context["trees_planted_estimate"], 0)
+        self.assertRegex(
+            dashboard_response.content.decode(),
+            r'<div class="stat-value">\s*0\s*</div>',
+        )
+        self.assertNotContains(dashboard_response, "0–0")
+        self.assertNotContains(dashboard_response, "Members")
+
+    def test_organization_tree_estimates_use_saved_donations_for_org_and_admin(self):
+        campaign = self.create_campaign()
+        campaign.goal_amount = "10000.00"
+        campaign.save()
+        self.client.force_login(self.donor)
+        campaign_donation_url = reverse(
+            "campaign_donation_create",
+            kwargs={"campaign_id": campaign.pk},
+        )
+        self.client.post(campaign_donation_url, {"amount": "5000.00"})
+        self.client.post(campaign_donation_url, {"amount": "1500.00"})
+        self.create_donation(
+            donor=self.other_donor,
+            organization=self.other_organization,
+            amount="1000.00",
+        )
+
+        self.client.force_login(self.leader)
+        leader_dashboard = self.client.get(reverse("organization_dashboard"))
+        self.assertEqual(leader_dashboard.context["trees_planted_total"], 65)
+        self.assertEqual(
+            leader_dashboard.context["organizations"][0].trees_planted_estimate,
+            65,
+        )
+        organization_detail = self.client.get(
+            reverse("organization_detail", kwargs={"pk": self.organization.pk})
+        )
+        self.assertEqual(organization_detail.context["trees_planted_estimate"], 65)
+        self.assertEqual(
+            self.client.get(reverse("profile")).context["trees_planted_total"],
+            65,
+        )
+
+        self.client.force_login(
+            CustomUser.objects.create_user(
+                username="treeadmin",
+                password="StrongPassword123!",
+                role=CustomUser.Role.ADMIN,
+            )
+        )
+        admin_dashboard = self.client.get(reverse("admin_dashboard"))
+        self.assertEqual(admin_dashboard.context["trees_planted_total"], 75)
+        self.assertContains(admin_dashboard, "Trees Planted!")
+        self.assertEqual(
+            self.client.get(reverse("profile")).context["trees_planted_total"],
+            75,
+        )
 
     def test_donors_and_admins_can_browse_organizations_and_fundraisers(self):
         campaign = self.create_campaign()

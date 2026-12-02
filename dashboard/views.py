@@ -23,6 +23,7 @@ from .forms import (
     OrganizationForm,
 )
 from .models import Campaign, Donation, Organization
+from .tree_tracker import estimate_tree_count
 
 
 def custom_404(request: HttpRequest, exception: Exception) -> HttpResponse:
@@ -99,6 +100,9 @@ class CustomerDashboardView(LoginRequiredMixin, TemplateView):
         ).select_related("organization", "campaign")
         context["donations"] = donations[:5]
         context["donation_total"] = donations.aggregate(total=Sum("amount"))["total"]
+        context["trees_planted_estimate"] = estimate_tree_count(
+            context["donation_total"]
+        )
         return context
 
 
@@ -113,7 +117,7 @@ class OrganizationLeaderDashboardView(RoleRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["organizations"] = (
+        organizations = list(
             Organization.objects.filter(created_by=self.request.user)
             .annotate(donation_total=Sum("donations__amount"))
             .prefetch_related(
@@ -126,10 +130,18 @@ class OrganizationLeaderDashboardView(RoleRequiredMixin, TemplateView):
                 )
             )
         )
-        context["organization_count"] = context["organizations"].count()
+        for organization in organizations:
+            organization.trees_planted_estimate = estimate_tree_count(
+                organization.donation_total
+            )
+        context["organizations"] = organizations
+        context["organization_count"] = len(organizations)
         context["campaign_count"] = Campaign.objects.filter(
             organization__created_by=self.request.user
         ).count()
+        context["trees_planted_total"] = sum(
+            organization.trees_planted_estimate for organization in organizations
+        )
         return context
 
 
@@ -151,6 +163,12 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
         context["organization_count"] = Organization.objects.count()
         context["campaign_count"] = Campaign.objects.count()
         context["donation_count"] = Donation.objects.count()
+        context["trees_planted_total"] = sum(
+            estimate_tree_count(organization.donation_total)
+            for organization in Organization.objects.annotate(
+                donation_total=Sum("donations__amount")
+            )
+        )
         context["campaigns"] = with_current_deadline(
             Campaign.objects.filter(
                 organization__created_by=self.request.user,
@@ -198,6 +216,9 @@ class OrganizationDetailView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         context["can_manage"] = is_admin(self.request.user) or (
             self.object.created_by_id == self.request.user.pk
+        )
+        context["trees_planted_estimate"] = estimate_tree_count(
+            self.object.donation_total
         )
         campaigns = self.object.campaigns.annotate(
             raised_amount=Sum("donations__amount")

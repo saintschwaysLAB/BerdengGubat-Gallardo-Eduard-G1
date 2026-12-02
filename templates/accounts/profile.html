@@ -35,6 +35,15 @@
                     <div class="stat-label">Last name</div>
                     <div class="stat-value">{{ user.last_name|default:"Not set" }}</div>
                 </div>
+                <div class="stat-card">
+                    <div class="stat-label">Trees Planted!</div>
+                    {% if tree_tracker_is_estimate %}
+                        <div class="stat-value">{{ trees_planted_estimate }}</div>
+                    {% else %}
+                        <div class="stat-value">{{ trees_planted_total }}</div>
+                    {% endif %}
+                    <div class="small text-muted mt-2">{{ tree_tracker_note }}</div>
+                </div>
             </div>
         </div>
     </div>

@@ -3,9 +3,12 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
+from django.db.models import Sum
 from django.views.decorators.http import require_POST
 from django.shortcuts import redirect
 from django.views.generic import CreateView, DetailView, UpdateView
+from dashboard.models import Organization
+from dashboard.tree_tracker import estimate_tree_count
 from .forms import (
     CustomUserCreationForm,
     StyledAuthenticationForm,
@@ -27,6 +30,39 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
 
     def get_object(self, queryset=None):
         return self.request.user
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        if user.is_superuser or user.role == CustomUser.Role.ADMIN:
+            context["trees_planted_total"] = sum(
+                estimate_tree_count(organization.donation_total)
+                for organization in Organization.objects.annotate(
+                    donation_total=Sum("donations__amount")
+                )
+            )
+            context["tree_tracker_note"] = (
+                "Estimated from organization donation records at PHP 100 per tree."
+            )
+        elif user.role == CustomUser.Role.ORG_LEADER:
+            context["trees_planted_total"] = sum(
+                estimate_tree_count(organization.donation_total)
+                for organization in Organization.objects.filter(
+                    created_by=user
+                ).annotate(donation_total=Sum("donations__amount"))
+            )
+            context["tree_tracker_note"] = (
+                "Estimated from your organizations' donation records at PHP 100 per tree."
+            )
+        else:
+            donation_total = user.donations.aggregate(total=Sum("amount"))["total"]
+            context["trees_planted_estimate"] = estimate_tree_count(donation_total)
+            context["tree_tracker_is_estimate"] = True
+            context["tree_tracker_note"] = (
+                "Estimated from your donation records at PHP 100 per tree; "
+                "not a verified planting count."
+            )
+        return context
 
 
 class SignUpView(CreateView):
