@@ -37,8 +37,6 @@ class OrganizationForm(StyledModelForm):
             self.fields["is_active"].help_text = (
                 "Active organizations and campaigns are visible to donors."
             )
-
-
 class OrganizationCreateForm(OrganizationForm):
     class Meta(OrganizationForm.Meta):
         fields = (
