@@ -24,6 +24,11 @@
                         <div class="stat-label">Fundraising campaigns</div>
                         <div class="stat-value">{{ campaign_count }}</div>
                     </div>
+                    <div>
+                        <div class="stat-label">Trees Planted!</div>
+                        <div class="stat-value">{{ trees_planted_total }}</div>
+                        <div class="small text-muted mt-2">Estimated from saved donation records (PHP 100 per tree).</div>
+                    </div>
                 </div>
             </div>
             <div class="row g-3">
@@ -35,6 +40,7 @@
                                 <h2 class="h4">{{ organization.name }}</h2>
                                 <p>{{ organization.description|truncatewords:24 }}</p>
                                 <p class="small text-muted">Partner: {{ organization.partner_name }} · {{ organization.location }}</p>
+                                <p><strong>Trees Planted!:</strong> {{ organization.trees_planted_estimate }} <span class="small text-muted">(estimated from donations)</span></p>
                                 <p><strong>Saved donation records:</strong> PHP {{ organization.donation_total|default_if_none:"0.00"|floatformat:2 }}</p>
                                 {% if not organization.is_active %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
                                 <div class="d-flex gap-2 flex-wrap mt-3">
