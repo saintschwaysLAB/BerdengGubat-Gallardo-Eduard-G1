@@ -514,14 +514,14 @@
                 <div class="brand-shell">
                     {% if user.is_authenticated %}
                         {% if user.role == "ADMIN" or user.is_superuser %}
-                            <a href="{% url 'admin_dashboard' %}" class="brand">Berdeng Gubat</a>
+                            <a href="{% url 'admin_dashboard' %}" class="brand">Berdeng Gubat.</a>
                         {% elif user.role == "ORG_LEADER" %}
-                            <a href="{% url 'organization_dashboard' %}" class="brand">Berdeng Gubat</a>
+                            <a href="{% url 'organization_dashboard' %}" class="brand">Berdeng Gubat.</a>
                         {% else %}
-                            <a href="{% url 'dashboard' %}" class="brand">Berdeng Gubat</a>
+                            <a href="{% url 'dashboard' %}" class="brand">Berdeng Gubat.</a>
                         {% endif %}
                     {% else %}
-                        <a href="{% url 'login' %}" class="brand">Berdeng Gubat</a>
+                        <a href="{% url 'login' %}" class="brand">Berdeng Gubat.</a>
                     {% endif %}
                 </div>
                 <div class="nav-right">
