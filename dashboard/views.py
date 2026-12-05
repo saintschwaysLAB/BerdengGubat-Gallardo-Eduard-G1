@@ -5,6 +5,7 @@ from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -61,7 +62,10 @@ class RoleRequiredMixin(LoginRequiredMixin):
         if request.user.role not in self.allowed_roles and not (
             is_admin(request.user) and CustomUser.Role.ADMIN in self.allowed_roles
         ):
-            messages.error(request, "You do not have permission to access that page.")
+            messages.error(
+                request,
+                _("You do not have permission to access that page."),
+            )
             return redirect(dashboard_url_for(request.user))
         return super().dispatch(request, *args, **kwargs)
 
@@ -237,7 +241,7 @@ class OrganizationCreateView(RoleRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.created_by = self.request.user
-        messages.success(self.request, "Organization created successfully.")
+        messages.success(self.request, _("Organization created successfully."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -261,7 +265,7 @@ class OrganizationUpdateView(
     allowed_roles = (CustomUser.Role.ORG_LEADER, CustomUser.Role.ADMIN)
 
     def form_valid(self, form):
-        messages.success(self.request, "Organization updated successfully.")
+        messages.success(self.request, _("Organization updated successfully."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -280,13 +284,15 @@ class OrganizationDeleteView(
         if self.object.donations.exists():
             messages.error(
                 self.request,
-                "This organization has donation records and cannot be deleted. "
-                "Deactivate it from the organization edit page instead.",
+                _(
+                    "This organization has donation records and cannot be deleted. "
+                    "Deactivate it from the organization edit page instead."
+                ),
             )
             return HttpResponseRedirect(
                 reverse("organization_detail", kwargs={"pk": self.object.pk})
             )
-        messages.success(self.request, "Organization deleted successfully.")
+        messages.success(self.request, _("Organization deleted successfully."))
         return super().form_valid(form)
 
 
@@ -330,7 +336,10 @@ class CampaignCreateView(RoleRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.organization = self.get_organization()
-        messages.success(self.request, "Fundraising campaign created successfully.")
+        messages.success(
+            self.request,
+            _("Fundraising campaign created successfully."),
+        )
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -355,7 +364,10 @@ class CampaignUpdateView(RoleRequiredMixin, CampaignOwnerQuerysetMixin, UpdateVi
     allowed_roles = (CustomUser.Role.ORG_LEADER, CustomUser.Role.ADMIN)
 
     def form_valid(self, form):
-        messages.success(self.request, "Fundraising campaign updated successfully.")
+        messages.success(
+            self.request,
+            _("Fundraising campaign updated successfully."),
+        )
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -385,8 +397,10 @@ class CampaignDeleteView(RoleRequiredMixin, CampaignOwnerQuerysetMixin, DeleteVi
         if self.object.donations.exists():
             messages.error(
                 self.request,
-                "This campaign has donation records and cannot be deleted. "
-                "Deactivate it by editing the campaign instead.",
+                _(
+                    "This campaign has donation records and cannot be deleted. "
+                    "Deactivate it by editing the campaign instead."
+                ),
             )
             return HttpResponseRedirect(
                 reverse(
@@ -394,7 +408,10 @@ class CampaignDeleteView(RoleRequiredMixin, CampaignOwnerQuerysetMixin, DeleteVi
                     kwargs={"pk": self.object.organization_id},
                 )
             )
-        messages.success(self.request, "Fundraising campaign deleted successfully.")
+        messages.success(
+            self.request,
+            _("Fundraising campaign deleted successfully."),
+        )
         return super().form_valid(form)
 
 
@@ -488,7 +505,7 @@ class DonationCreateView(RoleRequiredMixin, CreateView):
         form.instance.campaign = campaign
         messages.success(
             self.request,
-            "Your donation record was saved. No payment was processed.",
+            _("Your donation record was saved. No payment was processed."),
         )
         return super().form_valid(form)
 
@@ -510,7 +527,7 @@ class DonationUpdateView(RoleRequiredMixin, DonationOwnerQuerysetMixin, UpdateVi
     allowed_roles = (CustomUser.Role.CUSTOMER,)
 
     def form_valid(self, form):
-        messages.success(self.request, "Donation record updated successfully.")
+        messages.success(self.request, _("Donation record updated successfully."))
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -530,5 +547,5 @@ class DonationDeleteView(RoleRequiredMixin, DonationOwnerQuerysetMixin, DeleteVi
     allowed_roles = (CustomUser.Role.CUSTOMER,)
 
     def form_valid(self, form):
-        messages.success(self.request, "Donation record deleted successfully.")
+        messages.success(self.request, _("Donation record deleted successfully."))
         return super().form_valid(form)

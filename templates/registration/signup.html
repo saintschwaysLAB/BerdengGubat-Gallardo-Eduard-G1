@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="auth-card">
     <div class="card-body">
         <div class="text-center mb-4">
-            <div class="eyebrow">Grow with us</div>
-            <h1 style="margin: 0; font-size: clamp(2.2rem, 3vw, 3.3rem); letter-spacing: -0.08em; color: var(--green-4); font-weight: 800;">Create your account</h1>
+            <div class="eyebrow">{% translate "Grow with us" %}</div>
+            <h1 style="margin: 0; font-size: clamp(2.2rem, 3vw, 3.3rem); letter-spacing: -0.08em; color: var(--green-4); font-weight: 800;">{% translate "Create your account" %}</h1>
         </div>
 
         <form method="post" novalidate class="form-shell">
@@ -19,53 +21,53 @@
 
             <div class="form-grid">
                 <div class="field-group">
-                    <label for="id_first_name">First name</label>
+                    <label for="id_first_name">{% translate "First name" %}</label>
                     {{ form.first_name }}
                     {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
                 </div>
                 <div class="field-group">
-                    <label for="id_last_name">Last name</label>
+                    <label for="id_last_name">{% translate "Last name" %}</label>
                     {{ form.last_name }}
                     {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
                 </div>
             </div>
 
             <div class="field-group">
-                <label for="id_username">Username</label>
+                <label for="id_username">{% translate "Username" %}</label>
                 {{ form.username }}
                 {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
             </div>
 
             <div class="field-group">
-                <label for="id_email">Email</label>
+                <label for="id_email">{% translate "Email" %}</label>
                 {{ form.email }}
                 {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
             </div>
 
             <div class="field-group">
-                <label for="id_role">Role</label>
+                <label for="id_role">{% translate "Role" %}</label>
                 {{ form.role }}
                 {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>{% endif %}
             </div>
 
             <div class="form-grid">
                 <div class="field-group">
-                    <label for="id_password1">Password</label>
+                    <label for="id_password1">{% translate "Password" %}</label>
                     {{ form.password1 }}
                     {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>{% endif %}
                 </div>
                 <div class="field-group">
-                    <label for="id_password2">Confirm password</label>
+                    <label for="id_password2">{% translate "Confirm password" %}</label>
                     {{ form.password2 }}
                     {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>{% endif %}
                 </div>
             </div>
 
-            <button class="submit-button" type="submit">Create account</button>
+            <button class="submit-button" type="submit">{% translate "Create account" %}</button>
         </form>
 
         <div class="signup-line" style="margin-top: 1.5rem;">
-            Already have an account? <a href="{% url 'login' %}">Log in</a>
+            {% translate "Already have an account?" %} <a href="{% url 'login' %}">{% translate "Log in" %}</a>
         </div>
     </div>
 </div>

@@ -87,6 +87,40 @@ fundraising campaigns created by organizations and their NGO/LGU partners.
 6. Visit <http://127.0.0.1:8000/> and create an account. Each computer needs its
    own `.venv`; do not copy the virtual environment between computers.
 
+Use the language selector in the header to switch the interface between
+English, Filipino, and Bisaya (Cebuano). The site name remains Berdeng Gubat.
+
+## Create an admin account
+
+From the project folder (the folder containing `manage.py`), activate the
+virtual environment and create a Django superuser:
+
+```bat
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+`createsuperuser` enables access to Django's `/admin/` site. To also give the
+account the **Admin** role in the Berdeng Gubat application, open the Django
+shell:
+
+```bat
+python manage.py shell
+```
+
+At the Python prompt, set the role for the username you created:
+
+```python
+from accounts.models import CustomUser
+user = CustomUser.objects.get(username="YOUR_USERNAME")
+user.role = CustomUser.Role.ADMIN
+user.save()
+exit()
+```
+
+Replace `YOUR_USERNAME` with the account's username. The account can then use
+the application's admin dashboard as well as Django's `/admin/` site.
+
 ## Tests
 
 Run the Django test suite with:
@@ -110,4 +144,5 @@ not process payments or currently calculate planted-tree totals.
 - `dashboard/`: organizations, campaigns, donations, views, and migrations.
 - `templates/`: Django pages for account, organization, campaign, and donation
   flows.
+- `locale/`: Filipino and Bisaya translations for the interface.
 - `requirements.txt`: Python dependencies.

@@ -1,5 +1,6 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html>
+<html lang="{{ LANGUAGE_CODE }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,6 +77,49 @@
                 text-decoration: none;
                 font-weight: 500;
                 font-size: 0.95rem;
+            }
+
+            .mission-button {
+                border: 0;
+                background: transparent;
+                padding: 0;
+                cursor: pointer;
+                font: inherit;
+            }
+
+            .language-switcher select {
+                max-width: 128px;
+                border: 1px solid var(--green-4);
+                border-radius: 999px;
+                background: var(--green-4);
+                color: #fff;
+                appearance: none;
+                -webkit-appearance: none;
+                min-width: 128px;
+                padding: 0.45rem 2.1rem 0.45rem 0.9rem;
+                font: inherit;
+            }
+
+            .language-select-wrap {
+                position: relative;
+            }
+
+            .language-select-wrap::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                right: 0.9rem;
+                width: 0.45rem;
+                height: 0.45rem;
+                border-right: 2px solid #fff;
+                border-bottom: 2px solid #fff;
+                transform: translateY(-70%) rotate(45deg);
+                pointer-events: none;
+            }
+
+            .language-switcher select option {
+                background: #fff;
+                color: var(--text);
             }
 
             .btn-pill {
@@ -156,29 +200,6 @@
                 letter-spacing: -0.08em;
                 font-weight: 800;
                 color: #1d1d1d;
-            }
-
-            .google-button {
-                width: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 12px;
-                background: rgba(255,255,255,0.15);
-                border: 1px solid rgba(23, 31, 26, 0.2);
-                border-radius: 12px;
-                color: #1d1d1d;
-                font-weight: 600;
-                padding: 0.8rem 1rem;
-                margin-bottom: 18px;
-            }
-
-            .google-icon {
-                width: 18px;
-                height: 18px;
-                border-radius: 50%;
-                background: conic-gradient(#ea4335 0 25%, #fbbc05 25% 50%, #34a853 50% 75%, #4285f4 75% 100%);
-                display: inline-block;
             }
 
             .divider {
@@ -525,27 +546,42 @@
                     {% endif %}
                 </div>
                 <div class="nav-right">
-                    <a href="#" class="nav-link">Our mission</a>
+                    <form method="post" action="{% url 'set_language' %}" class="language-switcher">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <label class="visually-hidden" for="site-language">{% translate "Choose language" %}</label>
+                        <div class="language-select-wrap">
+                            <select id="site-language" name="language" aria-label="{% translate 'Choose language' %}" onchange="this.form.submit()">
+                                {% for language_code, language_name in LANGUAGES %}
+                                    <option value="{{ language_code }}" {% if language_code == LANGUAGE_CODE %}selected{% endif %}>{{ language_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <noscript><button type="submit">{% translate "Change" %}</button></noscript>
+                    </form>
+                    <button type="button" class="nav-link mission-button" data-bs-toggle="modal" data-bs-target="#missionModal">
+                        {% translate "Our mission" %}
+                    </button>
                     {% if user.is_authenticated %}
-                        <a href="{% url 'organizations' %}" class="nav-link">Organizations</a>
+                        <a href="{% url 'organizations' %}" class="nav-link">{% translate "Organizations" %}</a>
                     {% endif %}
                     {% if request.path not in '/accounts/login/' and request.path not in '/accounts/signup/' and request.path != '/' %}
                         {% if user.is_authenticated and user.role == "ADMIN" or user.is_superuser %}
-                            <a href="{% url 'admin_dashboard' %}" class="nav-link">Back to home</a>
+                            <a href="{% url 'admin_dashboard' %}" class="nav-link">{% translate "Back to home" %}</a>
                         {% elif user.is_authenticated and user.role == "ORG_LEADER" %}
-                            <a href="{% url 'organization_dashboard' %}" class="nav-link">Back to home</a>
+                            <a href="{% url 'organization_dashboard' %}" class="nav-link">{% translate "Back to home" %}</a>
                         {% else %}
-                            <a href="{% url 'dashboard' %}" class="nav-link">Back to home</a>
+                            <a href="{% url 'dashboard' %}" class="nav-link">{% translate "Back to home" %}</a>
                         {% endif %}
                     {% endif %}
                     {% if user.is_authenticated and request.path != '/accounts/login/' and request.path != '/accounts/signup/' %}
-                        <a href="{% url 'profile' %}" class="nav-link">Profile</a>
+                        <a href="{% url 'profile' %}" class="nav-link">{% translate "Profile" %}</a>
                         <form method="post" action="{% url 'logout' %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn-pill">Logout</button>
+                            <button type="submit" class="btn-pill">{% translate "Logout" %}</button>
                         </form>
                     {% elif not user.is_authenticated and request.path != '/accounts/login/' and request.path != '/accounts/signup/' %}
-                        <a href="{% url 'login' %}" class="btn-pill primary">Login</a>
+                        <a href="{% url 'login' %}" class="btn-pill primary">{% translate "Login" %}</a>
                     {% endif %}
                 </div>
             </div>
@@ -556,7 +592,7 @@
                 {% for message in messages %}
                     <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
                         {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate 'Close' %}"></button>
                     </div>
                 {% endfor %}
             {% endif %}
@@ -566,11 +602,32 @@
         <footer class="page-footer">
             <div>© Berdeng Gubat.</div>
             <div>
-                <a href="#">Privacy policy</a>
+                <a href="#">{% translate "Privacy policy" %}</a>
                 <span class="mx-2">|</span>
-                <a href="#">Terms of use</a>
+                <a href="#">{% translate "Terms of use" %}</a>
             </div>
         </footer>
+
+        <div class="modal fade" id="missionModal" tabindex="-1" aria-labelledby="missionModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5" id="missionModalLabel">{% translate "Our mission" %}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>{% translate "Berdeng Gubat connects people who want to support reforestation with fundraising campaigns run by organizations and their NGO/LGU partners." %}</p>
+                        <h3 class="h6">{% translate "Our goals" %}</h3>
+                        <ul>
+                            <li>{% translate "Make active reforestation campaigns easy to discover and support." %}</li>
+                            <li>{% translate "Help organizations manage campaigns and review donation records." %}</li>
+                            <li>{% translate "Show campaign progress and recorded contributions clearly." %}</li>
+                        </ul>
+                        <p class="small text-muted mb-0">{% translate "Donations are tracking records; the app does not process payments. Tree totals are estimates, not verified planting counts." %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     </body>

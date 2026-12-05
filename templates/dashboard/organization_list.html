@@ -1,21 +1,23 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
         <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h1>Organizations</h1>
-                <p>Organizations and their NGO or LGU partners.</p>
+                <h1>{% translate "Organizations" %}</h1>
+                <p>{% translate "Organizations and their NGO or LGU partners." %}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 {% if user.role == "ORG_LEADER" or user.role == "ADMIN" or user.is_superuser %}
-                    <a class="btn-pill primary" href="{% url 'organization_create' %}">Add organization</a>
+                    <a class="btn-pill primary" href="{% url 'organization_create' %}">{% translate "Add organization" %}</a>
                 {% endif %}
                 {% if user.role == "ORG_LEADER" %}
-                    <a class="btn-pill" href="{% url 'organization_dashboard' %}">My dashboard</a>
+                    <a class="btn-pill" href="{% url 'organization_dashboard' %}">{% translate "My dashboard" %}</a>
                 {% else %}
-                    <a class="btn-pill" href="{% url 'dashboard' %}">Back to dashboard</a>
+                    <a class="btn-pill" href="{% url 'dashboard' %}">{% translate "Back to dashboard" %}</a>
                 {% endif %}
             </div>
         </div>
@@ -25,17 +27,17 @@
                     <div class="col-md-6">
                         <article class="card h-100">
                             <div class="card-body">
-                                <span class="badge text-bg-success mb-2">{{ organization.get_partner_type_display }}</span>
+                                <span class="badge text-bg-success mb-2">{% translate organization.get_partner_type_display %}</span>
                                 <h2 class="h4">{{ organization.name }}</h2>
                                 <p>{{ organization.description|truncatewords:30 }}</p>
-                                <p class="small text-muted mb-1"><strong>Partner:</strong> {{ organization.partner_name }}</p>
-                                <p class="small text-muted"><strong>Location:</strong> {{ organization.location }}</p>
-                                <a class="btn btn-outline-success" href="{% url 'organization_detail' organization.pk %}">View organization</a>
+                                <p class="small text-muted mb-1"><strong>{% translate "Partner" %}:</strong> {{ organization.partner_name }}</p>
+                                <p class="small text-muted"><strong>{% translate "Location" %}:</strong> {{ organization.location }}</p>
+                                <a class="btn btn-outline-success" href="{% url 'organization_detail' organization.pk %}">{% translate "View organization" %}</a>
                             </div>
                         </article>
                     </div>
                 {% empty %}
-                    <div class="col-12"><div class="alert alert-brand-info mb-0">No organizations are available.</div></div>
+                    <div class="col-12"><div class="alert alert-brand-info mb-0">{% translate "No organizations are available." %}</div></div>
                 {% endfor %}
             </div>
         </div>

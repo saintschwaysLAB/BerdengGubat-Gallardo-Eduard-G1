@@ -1,0 +1,524 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fil\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Choose language"
+msgstr "Pumili ng wika"
+
+msgid "Change"
+msgstr "Palitan"
+
+msgid "Close"
+msgstr "Isara"
+
+msgid "Forest"
+msgstr "Kagubatan"
+
+msgid "Our mission"
+msgstr "Aming misyon"
+
+msgid "Organizations"
+msgstr "Mga organisasyon"
+
+msgid "Back to home"
+msgstr "Bumalik sa pangunahing pahina"
+
+msgid "Profile"
+msgstr "Profile"
+
+msgid "Logout"
+msgstr "Mag-log out"
+
+msgid "Login"
+msgstr "Mag-log in"
+
+msgid "Privacy policy"
+msgstr "Patakaran sa privacy"
+
+msgid "Terms of use"
+msgstr "Mga tuntunin sa paggamit"
+
+msgid "Berdeng Gubat connects people who want to support reforestation with fundraising campaigns run by organizations and their NGO/LGU partners."
+msgstr "Inuugnay ng Berdeng Gubat ang mga taong nais tumulong sa muling pagtatanim ng kagubatan sa mga kampanyang pangangalap ng pondo ng mga organisasyon at katuwang nilang NGO/LGU."
+
+msgid "Our goals"
+msgstr "Aming mga layunin"
+
+msgid "Make active reforestation campaigns easy to discover and support."
+msgstr "Gawing madaling makita at suportahan ang mga aktibong kampanya para sa muling pagtatanim ng kagubatan."
+
+msgid "Help organizations manage campaigns and review donation records."
+msgstr "Tulungan ang mga organisasyon na pamahalaan ang mga kampanya at suriin ang mga tala ng donasyon."
+
+msgid "Show campaign progress and recorded contributions clearly."
+msgstr "Malinaw na ipakita ang progreso ng kampanya at mga naitalang kontribusyon."
+
+msgid "Donations are tracking records; the app does not process payments. Tree totals are estimates, not verified planting counts."
+msgstr "Mga tala para sa pagsubaybay ang mga donasyon; hindi nagpoproseso ng bayad ang app. Tantiya lamang ang bilang ng puno at hindi ito beripikadong bilang ng naitanim."
+
+msgid "Page not found"
+msgstr "Hindi nahanap ang pahina"
+
+msgid "The page you requested could not be found."
+msgstr "Hindi mahanap ang pahinang hiniling mo."
+
+msgid "Return to Berdeng Gubat"
+msgstr "Bumalik sa Berdeng Gubat"
+
+msgid "Something went wrong"
+msgstr "Nagkaroon ng problema"
+
+msgid "We could not complete your request. Please try again later."
+msgstr "Hindi namin nakumpleto ang iyong kahilingan. Pakisubukan muli mamaya."
+
+msgid "Profile overview"
+msgstr "Buod ng profile"
+
+msgid "Edit profile"
+msgstr "I-edit ang profile"
+
+msgid "Back to dashboard"
+msgstr "Bumalik sa dashboard"
+
+msgid "Username"
+msgstr "Username"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Not set"
+msgstr "Walang nakatakda"
+
+msgid "Role"
+msgstr "Tungkulin"
+
+msgid "First name"
+msgstr "Pangalan"
+
+msgid "Last name"
+msgstr "Apelyido"
+
+msgid "Trees Planted!"
+msgstr "Tinatayang bilang ng puno"
+
+msgid "Edit your profile"
+msgstr "I-edit ang iyong profile"
+
+msgid "Save changes"
+msgstr "I-save ang mga pagbabago"
+
+msgid "Cancel"
+msgstr "Kanselahin"
+
+msgid "Let's keep growing"
+msgstr "Patuloy tayong magpalago"
+
+msgid "Welcome back"
+msgstr "Maligayang pagbabalik"
+
+msgid "Sign in to plant a little hope and follow the difference you're making."
+msgstr "Mag-sign in upang maghasik ng pag-asa at makita ang pagbabagong nagagawa mo."
+
+msgid "Enter your username"
+msgstr "Ilagay ang iyong username"
+
+msgid "Password"
+msgstr "Password"
+
+msgid "Enter your password"
+msgstr "Ilagay ang iyong password"
+
+msgid "Remember me"
+msgstr "Tandaan ako"
+
+msgid "Forgot password?"
+msgstr "Nakalimutan ang password?"
+
+msgid "Log in"
+msgstr "Mag-log in"
+
+msgid "New to Berdeng Gubat?"
+msgstr "Bago ka lang ba sa Berdeng Gubat?"
+
+msgid "Create an account"
+msgstr "Gumawa ng account"
+
+msgid "Grow with us"
+msgstr "Lumago kasama namin"
+
+msgid "Create your account"
+msgstr "Gumawa ng iyong account"
+
+msgid "Confirm password"
+msgstr "Kumpirmahin ang password"
+
+msgid "Create account"
+msgstr "Gumawa ng account"
+
+msgid "Already have an account?"
+msgstr "May account ka na ba?"
+
+msgid "Welcome, %(name)s!"
+msgstr "Maligayang pagdating, %(name)s!"
+
+msgid "Your dashboard"
+msgstr "Iyong dashboard"
+
+msgid "View profile"
+msgstr "Tingnan ang profile"
+
+msgid "Estimated from saved donation records (PHP 100 per tree)."
+msgstr "Tantiya mula sa mga naitalang donasyon (PHP 100 bawat puno)."
+
+msgid "Available fundraisers"
+msgstr "Mga kampanyang pangangalap ng pondo"
+
+msgid "Support active reforestation projects near you."
+msgstr "Suportahan ang mga aktibong proyekto ng muling pagtatanim ng kagubatan malapit sa iyo."
+
+msgid "PHP %(amount)s raised"
+msgstr "PHP %(amount)s na ang nalikom"
+
+msgid "Goal PHP %(amount)s"
+msgstr "Target: PHP %(amount)s"
+
+msgid "Fundraising progress"
+msgstr "Progreso ng pangangalap ng pondo"
+
+msgid "Campaign deadline: %(date)s"
+msgstr "Petsa ng pagtatapos ng kampanya: %(date)s"
+
+msgid "Support this fundraiser"
+msgstr "Suportahan ang kampanyang ito"
+
+msgid "There are no active fundraisers available right now."
+msgstr "Walang kasalukuyang aktibong kampanya para sa pangangalap ng pondo."
+
+msgid "Admin dashboard"
+msgstr "Dashboard ng admin"
+
+msgid "Add organization"
+msgstr "Magdagdag ng organisasyon"
+
+msgid "Manage organizations"
+msgstr "Pamahalaan ang mga organisasyon"
+
+msgid "Total customers"
+msgstr "Kabuuang mga donor"
+
+msgid "Fundraisers"
+msgstr "Mga kampanya sa pangangalap ng pondo"
+
+msgid "Donation records"
+msgstr "Mga tala ng donasyon"
+
+msgid "Estimated from organization donation records (PHP 100 per tree)."
+msgstr "Tantiya mula sa mga tala ng donasyon ng organisasyon (PHP 100 bawat puno)."
+
+msgid "Review donations"
+msgstr "Suriin ang mga donasyon"
+
+msgid "Your active fundraisers"
+msgstr "Iyong mga aktibong kampanya"
+
+msgid "Active campaigns under organizations you manage."
+msgstr "Mga aktibong kampanya ng mga organisasyong pinamamahalaan mo."
+
+msgid "You have no active fundraisers yet. Add an organization and create a fundraiser to see it here."
+msgstr "Wala ka pang aktibong kampanya. Magdagdag ng organisasyon at gumawa ng kampanya upang makita ito rito."
+
+msgid "Organizations and their NGO or LGU partners."
+msgstr "Mga organisasyon at mga katuwang nilang NGO o LGU."
+
+msgid "My dashboard"
+msgstr "Aking dashboard"
+
+msgid "Partner"
+msgstr "Katuwang"
+
+msgid "Location"
+msgstr "Lokasyon"
+
+msgid "View organization"
+msgstr "Tingnan ang organisasyon"
+
+msgid "No organizations are available."
+msgstr "Walang available na organisasyon."
+
+msgid "Reforestation fundraisers"
+msgstr "Mga kampanya para sa muling pagtatanim ng kagubatan"
+
+msgid "Explore campaigns and their fundraising progress."
+msgstr "Tingnan ang mga kampanya at progreso ng pangangalap ng pondo."
+
+msgid "Until %(date)s"
+msgstr "Hanggang %(date)s"
+
+msgid "Inactive"
+msgstr "Hindi aktibo"
+
+msgid "Support this campaign"
+msgstr "Suportahan ang kampanyang ito"
+
+msgid "Edit fundraiser"
+msgstr "I-edit ang kampanya"
+
+msgid "No campaigns are available."
+msgstr "Walang available na kampanya."
+
+msgid "Saved records total: PHP %(total)s. No payments are processed by this feature."
+msgstr "Kabuuan ng mga naitalang donasyon: PHP %(total)s. Hindi nagpoproseso ng bayad ang feature na ito."
+
+msgid "Donor"
+msgstr "Donor"
+
+msgid "Campaign / organization"
+msgstr "Kampanya / organisasyon"
+
+msgid "Amount"
+msgstr "Halaga"
+
+msgid "Message"
+msgstr "Mensahe"
+
+msgid "Date"
+msgstr "Petsa"
+
+msgid "Actions"
+msgstr "Mga aksyon"
+
+msgid "Edit"
+msgstr "I-edit"
+
+msgid "Delete"
+msgstr "Burahin"
+
+msgid "No donation records to display."
+msgstr "Walang tala ng donasyon na maipapakita."
+
+msgid "Create a fundraiser"
+msgstr "Gumawa ng kampanya"
+
+msgid "For <strong>%(organization)s</strong>. Published active campaigns appear on the donor dashboard."
+msgstr "Para sa <strong>%(organization)s</strong>. Lalabas sa dashboard ng donor ang mga inilathalang aktibong kampanya."
+
+msgid "Save fundraiser"
+msgstr "I-save ang kampanya"
+
+msgid "Delete “%(title)s”?"
+msgstr "Burahin ang “%(title)s”?"
+
+msgid "Campaigns with saved donation records cannot be deleted. Deactivate the campaign by editing it instead."
+msgstr "Hindi mabubura ang mga kampanyang may naitalang donasyon. Sa halip, i-edit ang kampanya at gawin itong hindi aktibo."
+
+msgid "Delete fundraiser"
+msgstr "Burahin ang kampanya"
+
+msgid "Edit donation record"
+msgstr "I-edit ang tala ng donasyon"
+
+msgid "Record a donation"
+msgstr "Magtala ng donasyon"
+
+msgid "For <strong>%(title)s</strong> by"
+msgstr "Para sa <strong>%(title)s</strong> ng"
+
+msgid ". This saves a record only; no payment will be processed."
+msgstr ". Tala lamang ito; walang pagbabayad na ipoproseso."
+
+msgid "Save donation record"
+msgstr "I-save ang tala ng donasyon"
+
+msgid "Delete donation record?"
+msgstr "Burahin ang tala ng donasyon?"
+
+msgid "Delete your PHP %(amount)s record for %(organization)s?"
+msgstr "Burahin ang tala mong PHP %(amount)s para sa %(organization)s?"
+
+msgid "Delete record"
+msgstr "Burahin ang tala"
+
+msgid "Edit organization"
+msgstr "I-edit ang organisasyon"
+
+msgid "Add an organization"
+msgstr "Magdagdag ng organisasyon"
+
+msgid "Provide the organization details and its NGO or LGU partner information."
+msgstr "Ilagay ang mga detalye ng organisasyon at impormasyon ng katuwang nitong NGO o LGU."
+
+msgid "Save organization"
+msgstr "I-save ang organisasyon"
+
+msgid "Delete %(name)s?"
+msgstr "Burahin ang %(name)s?"
+
+msgid "Organizations with saved donations cannot be deleted. You can deactivate one by editing its listing instead."
+msgstr "Hindi mabubura ang mga organisasyong may naitalang donasyon. Sa halip, i-edit ang tala nito upang gawin itong hindi aktibo."
+
+msgid "Delete organization"
+msgstr "Burahin ang organisasyon"
+
+msgid "Fundraising campaigns"
+msgstr "Mga kampanya sa pangangalap ng pondo"
+
+msgid "Support reforestation projects from this organization."
+msgstr "Suportahan ang mga proyekto ng organisasyong ito para sa muling pagtatanim ng kagubatan."
+
+msgid "Create fundraiser"
+msgstr "Gumawa ng kampanya"
+
+msgid "No fundraisers yet. Create one to make it visible to donors."
+msgstr "Wala pang kampanya. Gumawa ng isa upang makita ito ng mga donor."
+
+msgid "This organization has no active fundraising campaigns yet."
+msgstr "Wala pang aktibong kampanya sa pangangalap ng pondo ang organisasyong ito."
+
+msgid "Saved donation records"
+msgstr "Mga naitalang donasyon"
+
+msgid "%(name)s · Total saved: PHP %(total)s"
+msgstr "%(name)s · Kabuuang naitala: PHP %(total)s"
+
+msgid "No donation records have been saved for this organization."
+msgstr "Wala pang naitalang donasyon para sa organisasyong ito."
+
+msgid "Organization leader dashboard"
+msgstr "Dashboard ng pinuno ng organisasyon"
+
+msgid "Create and manage your organization listings and review their donation records."
+msgstr "Gumawa at mamahala ng mga tala ng iyong organisasyon at suriin ang mga donasyon nito."
+
+msgid "My organizations"
+msgstr "Aking mga organisasyon"
+
+msgid "estimated from donations"
+msgstr "tantiya mula sa mga donasyon"
+
+msgid "View"
+msgstr "Tingnan"
+
+msgid "PHP %(raised)s raised of PHP %(goal)s"
+msgstr "PHP %(raised)s ang nalikom mula sa target na PHP %(goal)s"
+
+msgid "You have not added an organization yet."
+msgstr "Wala ka pang naidaragdag na organisasyon."
+
+msgid "Account created successfully. You can now log in."
+msgstr "Matagumpay na nagawa ang account. Maaari ka nang mag-log in."
+
+msgid "Invalid username or password."
+msgstr "Mali ang username o password."
+
+msgid "Your profile was updated successfully."
+msgstr "Matagumpay na na-update ang iyong profile."
+
+msgid "You have been logged out."
+msgstr "Nakapag-log out ka na."
+
+msgid "Organization leader"
+msgstr "Pinuno ng organisasyon"
+
+msgid "This email is already registered."
+msgstr "Nakarehistro na ang email na ito."
+
+msgid "Passwords do not match."
+msgstr "Hindi magkatugma ang mga password."
+
+msgid "Organization name"
+msgstr "Pangalan ng organisasyon"
+
+msgid "Description"
+msgstr "Paglalarawan"
+
+msgid "Partner type"
+msgstr "Uri ng katuwang"
+
+msgid "Partner name"
+msgstr "Pangalan ng katuwang"
+
+msgid "Campaign title"
+msgstr "Pamagat ng kampanya"
+
+msgid "Fundraising goal (PHP)"
+msgstr "Target na pondo (PHP)"
+
+msgid "Deadline"
+msgstr "Petsa ng pagtatapos"
+
+msgid "Active"
+msgstr "Aktibo"
+
+msgid "Active organizations and campaigns are visible to donors."
+msgstr "Nakikita ng mga donor ang mga aktibong organisasyon at kampanya."
+
+msgid "Active campaigns are visible to donors."
+msgstr "Nakikita ng mga donor ang mga aktibong kampanya."
+
+msgid "The deadline cannot be in the past."
+msgstr "Hindi maaaring lumipas na ang petsa ng pagtatapos."
+
+msgid "Amount (PHP)"
+msgstr "Halaga (PHP)"
+
+msgid "Enter an amount of at least PHP 1.00."
+msgstr "Maglagay ng halagang hindi bababa sa PHP 1.00."
+
+msgid "NGO"
+msgstr "NGO"
+
+msgid "LGU"
+msgstr "LGU"
+
+msgid "NGO and LGU"
+msgstr "NGO at LGU"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "This organization has donation records and cannot be deleted. Deactivate it from the organization edit page instead."
+msgstr "May mga tala ng donasyon ang organisasyong ito kaya hindi ito mabubura. Gawin itong hindi aktibo sa pahina ng pag-edit ng organisasyon."
+
+msgid "This campaign has donation records and cannot be deleted. Deactivate it by editing the campaign instead."
+msgstr "May mga tala ng donasyon ang kampanyang ito kaya hindi ito mabubura. Gawin itong hindi aktibo sa pamamagitan ng pag-edit dito."
+
+msgid "Fundraising campaign created successfully."
+msgstr "Matagumpay na nagawa ang kampanya sa pangangalap ng pondo."
+
+msgid "Fundraising campaign updated successfully."
+msgstr "Matagumpay na na-update ang kampanya sa pangangalap ng pondo."
+
+msgid "Fundraising campaign deleted successfully."
+msgstr "Matagumpay na nabura ang kampanya sa pangangalap ng pondo."
+
+msgid "Organization created successfully."
+msgstr "Matagumpay na nagawa ang organisasyon."
+
+msgid "Organization updated successfully."
+msgstr "Matagumpay na na-update ang organisasyon."
+
+msgid "Organization deleted successfully."
+msgstr "Matagumpay na nabura ang organisasyon."
+
+msgid "Your donation record was saved. No payment was processed."
+msgstr "Nai-save ang tala ng iyong donasyon. Walang bayad na naproseso."
+
+msgid "Donation record updated successfully."
+msgstr "Matagumpay na na-update ang tala ng donasyon."
+
+msgid "Donation record deleted successfully."
+msgstr "Matagumpay na nabura ang tala ng donasyon."
+
+msgid "You do not have permission to access that page."
+msgstr "Wala kang pahintulot na buksan ang pahinang iyon."
+
+msgid "Estimated from organization donation records at PHP 100 per tree."
+msgstr "Tantiya mula sa mga tala ng donasyon ng organisasyon sa halagang PHP 100 bawat puno."
+
+msgid "Estimated from your organizations' donation records at PHP 100 per tree."
+msgstr "Tantiya mula sa mga tala ng donasyon ng iyong mga organisasyon sa halagang PHP 100 bawat puno."
+
+msgid "Estimated from your donation records at PHP 100 per tree; not a verified planting count."
+msgstr "Tantiya mula sa mga tala ng iyong donasyon sa halagang PHP 100 bawat puno; hindi ito beripikadong bilang ng naitanim."

@@ -1,49 +1,51 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
         <div class="panel-header compact-welcome d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
-                <p>Admin dashboard</p>
+                <h1>{% blocktranslate with name=user.first_name|default:user.username %}Welcome, {{ name }}!{% endblocktranslate %}</h1>
+                <p>{% translate "Admin dashboard" %}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a class="btn-pill primary" href="{% url 'organization_create' %}">Add organization</a>
-                <a class="btn-pill" href="{% url 'organizations' %}">Manage organizations</a>
+                <a class="btn-pill primary" href="{% url 'organization_create' %}">{% translate "Add organization" %}</a>
+                <a class="btn-pill" href="{% url 'organizations' %}">{% translate "Manage organizations" %}</a>
             </div>
         </div>
         <div class="panel-body">
             <div class="stats-grid admin-stats-grid">
                 <div class="stat-card">
-                    <div class="stat-label">Total customers</div>
+                    <div class="stat-label">{% translate "Total customers" %}</div>
                     <div class="stat-value">{{ customer_count }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Organizations</div>
+                    <div class="stat-label">{% translate "Organizations" %}</div>
                     <div class="stat-value">{{ organization_count }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Fundraisers</div>
+                    <div class="stat-label">{% translate "Fundraisers" %}</div>
                     <div class="stat-value">{{ campaign_count }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Donation records</div>
+                    <div class="stat-label">{% translate "Donation records" %}</div>
                     <div class="stat-value">{{ donation_count }}</div>
                 </div>
             </div>
             <div class="stat-card mt-4">
-                <div class="stat-label">Trees Planted!</div>
+                <div class="stat-label">{% translate "Trees Planted!" %}</div>
                 <div class="stat-value">{{ trees_planted_total }}</div>
-                <div class="small text-muted mt-2">Estimated from organization donation records (PHP 100 per tree).</div>
+                <div class="small text-muted mt-2">{% translate "Estimated from organization donation records (PHP 100 per tree)." %}</div>
             </div>
             <div class="d-flex gap-2 flex-wrap mt-4">
-                <a class="btn btn-outline-secondary" href="{% url 'donations' %}">Review donations</a>
+                <a class="btn btn-outline-secondary" href="{% url 'donations' %}">{% translate "Review donations" %}</a>
             </div>
             <section class="mt-5" aria-labelledby="your-fundraisers-heading">
                 <div class="mb-3">
-                    <h2 class="h3 mb-1" id="your-fundraisers-heading">Your active fundraisers</h2>
-                    <p class="text-muted mb-0">Active campaigns under organizations you manage.</p>
+                    <h2 class="h3 mb-1" id="your-fundraisers-heading">{% translate "Your active fundraisers" %}</h2>
+                    <p class="text-muted mb-0">{% translate "Active campaigns under organizations you manage." %}</p>
                 </div>
                 <div class="row g-3">
                     {% for campaign in campaigns %}
@@ -57,25 +59,25 @@
                                     </p>
                                     <p>{{ campaign.description|linebreaksbr }}</p>
                                     <div class="d-flex justify-content-between small mb-2">
-                                        <span>PHP {{ campaign.raised_amount|default_if_none:"0.00"|floatformat:2 }} raised</span>
-                                        <span>Goal PHP {{ campaign.goal_amount|floatformat:2 }}</span>
+                                        <span>{% blocktranslate with amount=campaign.raised_amount|default_if_none:"0.00"|floatformat:2 %}PHP {{ amount }} raised{% endblocktranslate %}</span>
+                                        <span>{% blocktranslate with amount=campaign.goal_amount|floatformat:2 %}Goal PHP {{ amount }}{% endblocktranslate %}</span>
                                     </div>
-                                    <div class="progress campaign-progress mb-3" role="progressbar" aria-label="Fundraising progress" aria-valuenow="{{ campaign.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress campaign-progress mb-3" role="progressbar" aria-label="{% translate 'Fundraising progress' %}" aria-valuenow="{{ campaign.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
                                         <div class="progress-bar" style="width: {{ campaign.progress_percent }}%"></div>
                                     </div>
                                     {% if campaign.deadline %}
-                                        <p class="small text-muted">Campaign deadline: {{ campaign.deadline|date:"M j, Y" }}</p>
+                                        <p class="small text-muted">{% blocktranslate with date=campaign.deadline|date:"M j, Y" %}Campaign deadline: {{ date }}{% endblocktranslate %}</p>
                                     {% endif %}
                                     <div class="d-flex gap-2">
-                                        <a class="btn btn-outline-success" href="{% url 'organization_detail' campaign.organization.pk %}">View organization</a>
-                                        <a class="btn btn-outline-primary" href="{% url 'campaign_edit' campaign.pk %}">Edit fundraiser</a>
+                                        <a class="btn btn-outline-success" href="{% url 'organization_detail' campaign.organization.pk %}">{% translate "View organization" %}</a>
+                                        <a class="btn btn-outline-primary" href="{% url 'campaign_edit' campaign.pk %}">{% translate "Edit fundraiser" %}</a>
                                     </div>
                                 </div>
                             </article>
                         </div>
                     {% empty %}
                         <div class="col-12">
-                            <div class="alert alert-brand-info mb-0">You have no active fundraisers yet. Add an organization and create a fundraiser to see it here.</div>
+                            <div class="alert alert-brand-info mb-0">{% translate "You have no active fundraisers yet. Add an organization and create a fundraiser to see it here." %}</div>
                         </div>
                     {% endfor %}
                 </div>
