@@ -104,10 +104,55 @@ organization and campaign management, donation validation and ownership, and
 custom error pages. Donation entries are tracking records only; the app does
 not process payments or currently calculate planted-tree totals.
 
+## Deploy on Render with Supabase
+
+The application expects a PostgreSQL connection URL and Django settings through
+environment variables. Never commit production credentials or share them in
+chat.
+
+1. Create a Supabase PostgreSQL project. In **Connect**, copy its connection
+   URI. Use the direct connection when reachable from Render; otherwise use the
+   session pooler. Ensure the URI requires SSL (`sslmode=require`) and
+   percent-encode special characters in the database password.
+2. Merge the deployment configuration into `develop`, then merge `develop`
+   into `main` through the project's pull-request workflow. Create a Render
+   **Web Service** connected to this repository with `main` selected as its
+   deploy branch.
+3. Configure the Render service:
+
+   - Build command: `bash build.sh`
+   - Start command:
+     `python -m gunicorn BerdengGubat.wsgi:application --bind 0.0.0.0:$PORT`
+   - Add environment variables:
+     - `DJANGO_SECRET_KEY`: generate a strong private value in Render.
+     - `DJANGO_DEBUG`: `False`.
+     - `DJANGO_ALLOWED_HOSTS`: the Render hostname, without `https://`.
+     - `DJANGO_CSRF_TRUSTED_ORIGINS`: the Render origin, including `https://`.
+     - `DATABASE_URL`: the Supabase PostgreSQL URI.
+
+   The build script installs dependencies, collects static files, and applies
+   database migrations. Check the build logs for errors before testing the
+   public HTTPS URL.
+
+4. Verify static assets load, sign up test donor and organization-leader
+   accounts, create an organization and campaign, and record a sample donation.
+   Create an admin account with Django's `createsuperuser` command using the
+   hosted database; keep its credentials private.
+5. Test an invalid URL with `DJANGO_DEBUG=False` to confirm the custom 404 page
+   is served. Keep the Render service and Supabase project active through the
+   grading period.
+
+Render's free web services sleep after 15 minutes without traffic, and Render's
+free PostgreSQL databases expire after 30 days. This project uses Supabase for
+PostgreSQL; check Supabase's current free-plan inactivity policy and consider a
+paid web-service plan if uninterrupted availability is required.
+
 ## Main project files
 
 - `accounts/`: custom user model, registration, login, and profile.
 - `dashboard/`: organizations, campaigns, donations, views, and migrations.
 - `templates/`: Django pages for account, organization, campaign, and donation
   flows.
+- `build.sh`: Render build steps for dependency installation, static files,
+  and database migrations.
 - `requirements.txt`: Python dependencies.
