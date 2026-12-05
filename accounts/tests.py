@@ -14,6 +14,11 @@ class LoginPageFeatureTests(TestCase):
             response,
             "Make active reforestation campaigns easy to discover and support.",
         )
+        self.assertNotContains(
+            response,
+            "Donations are tracking records; the app does not process payments. "
+            "Tree totals are estimates, not verified planting counts.",
+        )
 
     def test_language_selector_switches_login_page_translations(self):
         language_samples = {
