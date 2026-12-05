@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-lg-7">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h1 class="h3">Delete donation record?</h1>
-                <p>Delete your PHP {{ object.amount|floatformat:2 }} record for {{ object.organization.name }}?</p>
+                <h1 class="h3">{% translate "Delete donation record?" %}</h1>
+                <p>{% blocktranslate with amount=object.amount|floatformat:2 organization=object.organization.name %}Delete your PHP {{ amount }} record for {{ organization }}?{% endblocktranslate %}</p>
                 <form method="post">
                     {% csrf_token %}
-                    <button class="btn btn-danger" type="submit">Delete record</button>
-                    <a class="btn btn-outline-secondary" href="{% url 'donations' %}">Cancel</a>
+                    <button class="btn btn-danger" type="submit">{% translate "Delete record" %}</button>
+                    <a class="btn btn-outline-secondary" href="{% url 'donations' %}">{% translate "Cancel" %}</a>
                 </form>
             </div>
         </div>
