@@ -4,6 +4,7 @@ from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.db.models import Sum
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.shortcuts import redirect
 from django.views.generic import CreateView, DetailView, UpdateView
@@ -20,7 +21,7 @@ from .models import CustomUser
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.success(request, "You have been logged out.")
+    messages.success(request, _("You have been logged out."))
     return redirect("login")
 
 
@@ -42,7 +43,7 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
                 )
             )
             context["tree_tracker_note"] = (
-                "Estimated from organization donation records at PHP 100 per tree."
+                _("Estimated from organization donation records at PHP 100 per tree.")
             )
         elif user.role == CustomUser.Role.ORG_LEADER:
             context["trees_planted_total"] = sum(
@@ -52,15 +53,17 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
                 ).annotate(donation_total=Sum("donations__amount"))
             )
             context["tree_tracker_note"] = (
-                "Estimated from your organizations' donation records at PHP 100 per tree."
+                _("Estimated from your organizations' donation records at PHP 100 per tree.")
             )
         else:
             donation_total = user.donations.aggregate(total=Sum("amount"))["total"]
             context["trees_planted_estimate"] = estimate_tree_count(donation_total)
             context["tree_tracker_is_estimate"] = True
             context["tree_tracker_note"] = (
-                "Estimated from your donation records at PHP 100 per tree; "
-                "not a verified planting count."
+                _(
+                    "Estimated from your donation records at PHP 100 per tree; "
+                    "not a verified planting count."
+                )
             )
         return context
 
@@ -72,7 +75,10 @@ class SignUpView(CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Account created successfully. You can now log in.")
+        messages.success(
+            self.request,
+            _("Account created successfully. You can now log in."),
+        )
         return response
 
 
@@ -81,7 +87,7 @@ class StyledLoginView(LoginView):
     template_name = "registration/login.html"
 
     def form_invalid(self, form):
-        messages.error(self.request, "Invalid username or password.")
+        messages.error(self.request, _("Invalid username or password."))
         return super().form_invalid(form)
 
     def form_valid(self, form):
@@ -104,5 +110,5 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
         return self.request.user
 
     def form_valid(self, form):
-        messages.success(self.request, "Your profile was updated successfully.")
+        messages.success(self.request, _("Your profile was updated successfully."))
         return super().form_valid(form)

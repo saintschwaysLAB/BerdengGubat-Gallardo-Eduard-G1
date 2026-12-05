@@ -1,42 +1,44 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
         <div class="panel-header d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
                 <h1>{{ user.get_full_name|default:user.username }}</h1>
-                <p>Profile overview</p>
+                <p>{% translate "Profile overview" %}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a class="btn-pill primary" href="{% url 'profile_edit' %}">Edit profile</a>
-                <a class="btn-pill" href="{% url 'dashboard' %}">Back to dashboard</a>
+                <a class="btn-pill primary" href="{% url 'profile_edit' %}">{% translate "Edit profile" %}</a>
+                <a class="btn-pill" href="{% url 'dashboard' %}">{% translate "Back to dashboard" %}</a>
             </div>
         </div>
         <div class="panel-body">
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-label">Username</div>
+                    <div class="stat-label">{% translate "Username" %}</div>
                     <div class="stat-value">{{ user.username }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Email</div>
-                    <div class="stat-value">{{ user.email|default:"Not set" }}</div>
+                    <div class="stat-label">{% translate "Email" %}</div>
+                    <div class="stat-value">{% if user.email %}{{ user.email }}{% else %}{% translate "Not set" %}{% endif %}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Role</div>
-                    <div class="stat-value">{{ user.get_role_display }}</div>
+                    <div class="stat-label">{% translate "Role" %}</div>
+                    <div class="stat-value">{% translate user.get_role_display %}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">First name</div>
-                    <div class="stat-value">{{ user.first_name|default:"Not set" }}</div>
+                    <div class="stat-label">{% translate "First name" %}</div>
+                    <div class="stat-value">{% if user.first_name %}{{ user.first_name }}{% else %}{% translate "Not set" %}{% endif %}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Last name</div>
-                    <div class="stat-value">{{ user.last_name|default:"Not set" }}</div>
+                    <div class="stat-label">{% translate "Last name" %}</div>
+                    <div class="stat-value">{% if user.last_name %}{{ user.last_name }}{% else %}{% translate "Not set" %}{% endif %}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Trees Planted!</div>
+                    <div class="stat-label">{% translate "Trees Planted!" %}</div>
                     {% if tree_tracker_is_estimate %}
                         <div class="stat-value">{{ trees_planted_estimate }}</div>
                     {% else %}

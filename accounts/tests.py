@@ -3,6 +3,61 @@ from django.urls import reverse
 from .models import CustomUser
 
 
+class LoginPageFeatureTests(TestCase):
+    def test_login_form_and_mission_modal_are_available_without_email_button(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(response, 'name="username"')
+        self.assertNotContains(response, "Continue with email")
+        self.assertContains(response, 'id="missionModal"')
+        self.assertContains(
+            response,
+            "Make active reforestation campaigns easy to discover and support.",
+        )
+
+    def test_language_selector_switches_login_page_translations(self):
+        language_samples = {
+            "fil": ("Maligayang pagbabalik", "Aming misyon"),
+            "ceb": ("Maayong pagbalik", "Among misyon"),
+        }
+
+        for language, (welcome, mission) in language_samples.items():
+            with self.subTest(language=language):
+                self.client.post(
+                    reverse("set_language"),
+                    {"language": language, "next": reverse("login")},
+                )
+                response = self.client.get(reverse("login"))
+
+                self.assertEqual(response.wsgi_request.LANGUAGE_CODE, language)
+                self.assertContains(response, welcome)
+                self.assertContains(response, mission)
+                self.assertContains(response, "<title>Berdeng Gubat</title>")
+
+    def test_authenticated_dashboard_uses_selected_language(self):
+        user = CustomUser.objects.create_user(
+            username="languageuser",
+            password="StrongPassword123!",
+        )
+        self.client.force_login(user)
+
+        for language, dashboard_label, welcome in (
+            ("fil", "Iyong dashboard", "Maligayang pagdating, languageuser!"),
+            ("ceb", "Imong dashboard", "Maayong pag-abot, languageuser!"),
+        ):
+            with self.subTest(language=language):
+                self.client.post(
+                    reverse("set_language"),
+                    {"language": language, "next": reverse("dashboard")},
+                )
+                response = self.client.get(reverse("dashboard"))
+
+                self.assertEqual(response.wsgi_request.LANGUAGE_CODE, language)
+                self.assertContains(response, dashboard_label)
+                self.assertContains(response, welcome)
+                self.assertContains(response, "<title>Berdeng Gubat</title>")
+
+
 class SignUpViewTests(TestCase):
     def test_success_message_is_shown_after_sign_up(self):
         response = self.client.post(
