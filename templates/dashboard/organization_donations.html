@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
         <div class="panel-header">
-            <h1>Donation records</h1>
-            <p>{{ organization.name }} · Total saved: PHP {{ donation_total|default_if_none:"0.00"|floatformat:2 }}</p>
+            <h1>{% translate "Donation records" %}</h1>
+            <p>{% blocktranslate with name=organization.name total=donation_total|default_if_none:"0.00"|floatformat:2 %}{{ name }} · Total saved: PHP {{ total }}{% endblocktranslate %}</p>
         </div>
         <div class="panel-body">
             {% if donations %}
                 <div class="table-responsive">
                     <table class="table align-middle">
-                        <thead><tr><th>Donor</th><th>Amount</th><th>Message</th><th>Date</th></tr></thead>
+                        <thead><tr><th>{% translate "Donor" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Message" %}</th><th>{% translate "Date" %}</th></tr></thead>
                         <tbody>
                             {% for donation in donations %}
                                 <tr>
@@ -25,9 +27,9 @@
                     </table>
                 </div>
             {% else %}
-                <p class="text-muted">No donation records have been saved for this organization.</p>
+                <p class="text-muted">{% translate "No donation records have been saved for this organization." %}</p>
             {% endif %}
-            <a class="btn btn-outline-secondary" href="{% url 'organization_dashboard' %}">Back to dashboard</a>
+            <a class="btn btn-outline-secondary" href="{% url 'organization_dashboard' %}">{% translate "Back to dashboard" %}</a>
         </div>
     </div>
 </div>

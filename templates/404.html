@@ -1,15 +1,16 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Page not found | Berdeng Gubat</title>
+        <title>{% translate "Page not found" %} | Berdeng Gubat</title>
     </head>
     <body>
         <main>
-            <h1>Page not found</h1>
-            <p>The page you requested could not be found.</p>
-            <a href="/">Return to Berdeng Gubat</a>
+            <h1>{% translate "Page not found" %}</h1>
+            <p>{% translate "The page you requested could not be found." %}</p>
+            <a href="/">{% translate "Return to Berdeng Gubat" %}</a>
         </main>
     </body>
 </html>

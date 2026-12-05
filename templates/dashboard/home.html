@@ -1,35 +1,37 @@
 {% extends "base.html" %}
 
+{% load i18n %}
+
 {% block content %}
 <div class="dashboard-shell">
     <div class="dashboard-panel">
         <div class="panel-header compact-welcome d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
-                <p>Your dashboard</p>
+                <h1>{% blocktranslate with name=user.first_name|default:user.username %}Welcome, {{ name }}!{% endblocktranslate %}</h1>
+                <p>{% translate "Your dashboard" %}</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
-                <a class="btn-pill primary" href="{% url 'profile' %}">View profile</a>
-                <a class="btn-pill" href="{% url 'profile_edit' %}">Edit profile</a>
+                <a class="btn-pill primary" href="{% url 'profile' %}">{% translate "View profile" %}</a>
+                <a class="btn-pill" href="{% url 'profile_edit' %}">{% translate "Edit profile" %}</a>
             </div>
         </div>
         <div class="panel-body">
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-label">Role</div>
-                    <div class="stat-value">{{ user.get_role_display }}</div>
+                    <div class="stat-label">{% translate "Role" %}</div>
+                    <div class="stat-value">{% translate user.get_role_display %}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Trees Planted!</div>
+                    <div class="stat-label">{% translate "Trees Planted!" %}</div>
                     <div class="stat-value">{{ trees_planted_estimate }}</div>
-                    <div class="small text-muted mt-2">Estimated from saved donation records (PHP 100 per tree).</div>
+                    <div class="small text-muted mt-2">{% translate "Estimated from saved donation records (PHP 100 per tree)." %}</div>
                 </div>
             </div>
             <section class="mt-5" aria-labelledby="available-fundraisers-heading">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                     <div>
-                        <h2 class="h3 mb-1" id="available-fundraisers-heading">Available fundraisers</h2>
-                        <p class="text-muted mb-0">Support active reforestation projects near you.</p>
+                        <h2 class="h3 mb-1" id="available-fundraisers-heading">{% translate "Available fundraisers" %}</h2>
+                        <p class="text-muted mb-0">{% translate "Support active reforestation projects near you." %}</p>
                     </div>
                 </div>
                 <div class="row g-3">
@@ -44,22 +46,22 @@
                                     </p>
                                     <p>{{ campaign.description|linebreaksbr }}</p>
                                     <div class="d-flex justify-content-between small mb-2">
-                                        <span>PHP {{ campaign.raised_amount|default_if_none:"0.00"|floatformat:2 }} raised</span>
-                                        <span>Goal PHP {{ campaign.goal_amount|floatformat:2 }}</span>
+                                        <span>{% blocktranslate with amount=campaign.raised_amount|default_if_none:"0.00"|floatformat:2 %}PHP {{ amount }} raised{% endblocktranslate %}</span>
+                                        <span>{% blocktranslate with amount=campaign.goal_amount|floatformat:2 %}Goal PHP {{ amount }}{% endblocktranslate %}</span>
                                     </div>
-                                    <div class="progress campaign-progress mb-3" role="progressbar" aria-label="Fundraising progress" aria-valuenow="{{ campaign.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress campaign-progress mb-3" role="progressbar" aria-label="{% translate 'Fundraising progress' %}" aria-valuenow="{{ campaign.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
                                         <div class="progress-bar" style="width: {{ campaign.progress_percent }}%"></div>
                                     </div>
                                     {% if campaign.deadline %}
-                                        <p class="small text-muted">Campaign deadline: {{ campaign.deadline|date:"M j, Y" }}</p>
+                                        <p class="small text-muted">{% blocktranslate with date=campaign.deadline|date:"M j, Y" %}Campaign deadline: {{ date }}{% endblocktranslate %}</p>
                                     {% endif %}
-                                    <a class="btn btn-success" href="{% url 'campaign_donation_create' campaign.pk %}">Support this fundraiser</a>
+                                    <a class="btn btn-success" href="{% url 'campaign_donation_create' campaign.pk %}">{% translate "Support this fundraiser" %}</a>
                                 </div>
                             </article>
                         </div>
                     {% empty %}
                         <div class="col-12">
-                            <div class="alert alert-brand-info mb-0">There are no active fundraisers available right now.</div>
+                            <div class="alert alert-brand-info mb-0">{% translate "There are no active fundraisers available right now." %}</div>
                         </div>
                     {% endfor %}
                 </div>
